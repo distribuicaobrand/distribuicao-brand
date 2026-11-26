@@ -48,6 +48,8 @@ tr.low td{background:#fff6e5}.ph,td img,.pv{width:44px;height:44px;border-radius
 .pay label{margin:0;border:1px solid #bcc7c0;border-radius:6px;padding:9px;text-align:center;cursor:pointer;color:#1b2a24}
 .pay input{display:none}.pay label:has(input:checked){background:var(--blue);color:#fff;border-color:var(--blue)}
 #rec{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#conn{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+#conn.on{display:flex}#conn .card{max-width:440px;width:100%;margin:0;max-height:92vh;overflow:auto}
 #rec.on{display:flex}#rec .card{max-width:440px;width:100%;margin:0;max-height:92vh;overflow:auto}
 pre{white-space:pre;background:#fff;padding:16px 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;width:fit-content;max-width:100%;margin:0 auto 14px;border:1px solid var(--line);border-top:3px dashed #8fd0e0;border-bottom:3px dashed #8fd0e0;overflow-x:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -219,6 +221,23 @@ body.menu #side{transform:none}
 .pk-img img,.pc .pi img,.cl-p img,.zm-st img,.pc-top img{filter:saturate(1.16) contrast(1.06)}
 .cl-p img,.pc-top img{object-fit:cover}
 .pv{width:200px;height:150px;object-fit:cover;filter:saturate(1.16) contrast(1.06)}
+/* estoque: escolha entre grade e lista */
+.vsel{display:flex;gap:8px;margin-top:12px}
+.vsel button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.vsel button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vsel svg{width:18px;height:18px;flex:0 0 auto}
+.pgrid.vlista{grid-template-columns:1fr;gap:10px}
+.pk.pkl{flex-direction:row;align-items:stretch;background:#fff}
+.pkl .pk-img{flex:0 0 112px;width:112px;min-height:112px;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+.pkl .pk-img img,.pkl .pk-img .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pkl-i{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pkl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pkl-h .bd{flex:0 0 auto;margin:0;font-size:12px;padding:2px 8px;white-space:nowrap}
+.pkl .pk-ref{color:var(--ink);font-size:15px;line-height:1.25;word-break:break-word}
+.pkl .pk-m{color:var(--mut);font-size:13px;line-height:1.3}
+.pkl .pk-pr{color:var(--blue);font-size:18px;margin-top:2px}
+.pkl .pk-n{margin:6px 0 2px}
+.pkl .ac{padding-top:8px}
 </style></head><body>
 <div id="ov"></div>
 <aside id="side">
@@ -239,6 +258,7 @@ body.menu #side{transform:none}
 <section id="estoque">
  <div id="alerta" hidden></div>
  <div class="card"><label>Buscar produto<input id="busca" placeholder="Referência, marca ou descrição"></label>
+  <div class="vsel" id="vsel" role="group" aria-label="Forma de visualizar os produtos"><button type="button" data-v="grade" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Grade</button><button type="button" data-v="lista" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="3" y="15" width="5" height="5" rx="1"/><path d="M12 6.5h9M12 17.5h9"/></svg>Lista</button></div>
  </div><div class="pgrid" id="tbEst"></div>
 </section>
 
@@ -314,10 +334,10 @@ body.menu #side{transform:none}
  <div class="card" id="instCard"><h2>Instalar como aplicativo</h2><p class="dica">Coloque o sistema na tela inicial do celular, com ícone próprio, e abra como um aplicativo, até sem internet.</p>
   <button class="b" id="instBtn" type="button" hidden>Instalar aplicativo</button><p class="dica" id="instSt" style="margin:8px 0 0"></p></div>
  <div class="card" id="fbCard"><h2>Banco de dados na nuvem (Firebase)</h2><p class="dica">Guarda seus dados na nuvem e mantém seus aparelhos iguais. Para sincronizar é preciso ter internet.</p>
-  <div id="fbCfg"><label>Chave da API (apiKey)<input id="fbKey" autocomplete="off"></label><label>Endereço do banco (databaseURL)<input id="fbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off"></label>
+  <div id="fbCfg"><label style="display:none">Chave da API (apiKey)<input id="fbKey" autocomplete="off"></label><label style="display:none">Endereço do banco (databaseURL)<input id="fbUrl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" autocomplete="off"></label>
    <div class="fg"><label>E-mail de acesso<input id="fbMail" type="email" autocomplete="username"></label><label>Senha<input id="fbPass" type="password" autocomplete="current-password"></label></div>
    <div class="row"><button class="b" id="fbIn" type="button">Entrar</button><button class="b s bord" id="fbUp" type="button">Criar conta</button></div></div>
-  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div></div>
+  <div id="fbOn" hidden><p id="fbWho" style="margin:0 0 10px;font-weight:600"></p><div class="row"><button class="b" id="fbNow" type="button">Sincronizar agora</button><button class="b d" id="fbOut" type="button">Sair</button></div><div id="fbEsp" style="margin-top:14px"><b>Espaço do banco de dados</b><div class="bar"><i id="fbEspB" style="width:0%"></i></div><p style="margin:6px 0 0;font-weight:600" id="fbEspT"></p><p class="dica" style="margin:6px 0 0">Limite do plano gratuito do Firebase: 1 GB. O valor é aproximado e conta os dados desta loja (produtos, vendas, fotos e logo).</p></div></div>
   <p class="dica" id="fbSt" style="margin:10px 0 0"></p>
   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Como configurar (passo a passo)</summary>
    <ol class="dica" style="padding-left:20px;margin:8px 0 0"><li>Acesse <b>console.firebase.google.com</b> e crie um projeto (pode desativar o Google Analytics).</li>
@@ -337,6 +357,10 @@ body.menu #side{transform:none}
 </section>
 </main>
 
+<div id="conn"><div class="card"><h2>Conectar ao banco de dados</h2><p class="dica">Digite o e-mail e a senha de acesso. É só uma vez: depois o app se conecta sozinho e traz seus dados da nuvem.</p>
+ <form id="connForm"><label>E-mail<input id="connMail" type="email" autocomplete="username"></label><label>Senha<input id="connPass" type="password" autocomplete="current-password"></label>
+ <p class="dica" id="connMsg" style="color:#b3261e;margin:0 0 8px"></p>
+ <div class="row"><button class="b" id="connIn" type="submit">Entrar</button><button class="b s bord" id="connNo" type="button">Agora não</button></div></form></div></div>
 <div id="rec"><div class="card"><h2>Venda concluída</h2><div id="recBox" class="cupom"></div><p class="dica" id="recNote" style="margin:0 0 10px">Comprovante finalizado: os dados da venda não podem ser alterados.</p>
  <label>WhatsApp do cliente<input id="recTel" inputmode="tel" placeholder="(11) 99999-9999"></label>
  <div class="row"><button class="b w" id="recWa">Enviar comprovante no WhatsApp</button><button class="b ico" id="recSh" type="button" aria-label="Compartilhar comprovante" title="Compartilhar comprovante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="b s" id="recPr">Imprimir comprovante</button><button class="b s" id="recX">Fechar</button></div></div></div>
@@ -382,15 +406,19 @@ $$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 
 /* estoque */
 function rInicio(){rHero();rEstCard();$('#guia').hidden=db.prods.length>0}
+let vistaEst='grade';try{vistaEst=localStorage.getItem('brand_vista')=='lista'?'lista':'grade'}catch(e){}
 function rEst(){
  const q=$('#busca').value.toLowerCase(),low=db.prods.filter(p=>p.qtd<p.ideal),hoje=dkey(Date.now());
  const custo=db.prods.reduce((a,p)=>a+p.qtd*p.compra,0),hojeV=db.sales.filter(s=>dkey(s.ts)==hoje&&!s.canc).reduce((a,s)=>a+s.total,0);
  const al=$('#alerta');al.hidden=!low.length;
+ const lista=vistaEst=='lista';$('#tbEst').className='pgrid'+(lista?' vlista':'');document.querySelectorAll('#vsel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==vistaEst)));
  al.innerHTML=low.length?`<b>Atenção: ${low.length} produto(s) com pouco estoque.</b> Comprar mais: ${low.map(p=>esc(p.ref)+' ('+(p.ideal-p.qtd)+')').join(', ')}`:'';
  $('#tbEst').innerHTML=db.prods.filter(p=>(p.ref+p.marca+p.desc).toLowerCase().includes(q)).map(p=>{const r=Math.max(0,p.ideal-p.qtd);
+  if(lista)return `<div class="pk pkl${r?' low':''}"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}</div><div class="pkl-i"><div class="pkl-h"><b class="pk-ref">${esc(p.ref)}</b><span class="bd ${r?'bd-lo':'bd-ok'}">${r?'Comprar mais: '+r:'Estoque bom'}</span></div><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span><b class="pk-pr">${R(p.venda)}</b><div class="pk-n"><div><span>Vendidos</span><b>${sold(p.id)}</b></div><div><span>Em estoque</span><b>${p.qtd}</b></div><div><span>Ideal</span><b>${p.ideal}</b></div></div><div class="ac"><button class="b s sm" onclick="verHis('${p.id}')">Histórico</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`;
   return `<div class="pk${r?' low':''}"><div class="pk-img" onclick="zoom('${p.id}')">${img(p)}<span class="bd pk-st ${r?'bd-lo':'bd-ok'}">${r?'Comprar mais: '+r:'Estoque bom'}</span></div><div class="pk-s"><b class="pk-ref">${esc(p.ref)}</b><span class="pk-m">${esc(p.marca)}${p.desc?' · '+esc(p.desc):''}</span></div><div class="pk-b"><div class="pk-n"><div><span>Vendidos</span><b>${sold(p.id)}</b></div><div><span>Em estoque</span><b>${p.qtd}</b></div><div><span>Ideal</span><b>${p.ideal}</b></div></div><div class="ac"><button class="b s sm" onclick="verHis('${p.id}')">Histórico</button><button class="b s sm" onclick="edit('${p.id}')">Editar</button><button class="b d sm" onclick="del('${p.id}')">Excluir</button></div></div></div>`}).join('')||'<div class="vazio" style="grid-column:1/-1">Nenhum produto ainda. Use a aba Cadastrar produtos.</div>';
 }
 $('#busca').oninput=rEst;
+$('#vsel').onclick=e=>{const b=e.target.closest('button');if(!b)return;vistaEst=b.dataset.v=='lista'?'lista':'grade';try{localStorage.setItem('brand_vista',vistaEst)}catch(x){}rEst()};
 
 /* produtos */
 let foto='';
@@ -765,9 +793,13 @@ const FB={
   return o},
  set:o=>{const t=JSON.stringify(o);try{localStorage.setItem(FBK,t)}catch(e){}fbCookieSet(t)}};
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-const FBc=FB.get,agoraH=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const FB_DEF={key:'AIzaSyCDl5YhJ4GAMoDID_pJaZZIRoGyYDmzYq0',url:'https://distribuicao-brand-default-rtdb.firebaseio.com'};
+const FBc=()=>{const o=FB.get()||{};return {...o,key:o.key||FB_DEF.key,url:o.url||FB_DEF.url}},agoraH=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 let fbTok=null,fbBusy=false,fbTimer=null,fbUlt=0;const fbSig={};
-const fbStatus=(t,erro)=>{const e=$('#fbSt');if(e){e.textContent=t;e.style.color=erro?'#b3261e':''}};
+const FB_MAX=1073741824;
+function fbTam(n){return n>=1073741824?(n/1073741824).toFixed(2).replace('.',',')+' GB':n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function fbEspaco(){try{const t=$('#fbEspT');if(!t)return;const u=new Blob([JSON.stringify(db)]).size,pc=u/FB_MAX*100;$('#fbEspB').style.width=Math.max(pc>0?1:0,Math.min(100,pc))+'%';t.textContent='Usado: '+fbTam(u)+' de 1 GB ('+pc.toFixed(2).replace('.',',')+'%)'}catch(e){}}
+const fbStatus=(t,erro)=>{const e=$('#fbSt');if(e){e.textContent=t;e.style.color=erro?'#b3261e':''}if(!erro)setTimeout(fbEspaco,0)};
 const fbOn=()=>{const c=FBc();return !!(c&&c.refresh&&c.ok)};
 function fbMsg(j){const m=String(j&&j.error&&(j.error.message||j.error)||''),T={EMAIL_EXISTS:'Este e-mail já tem conta. Use Entrar.',EMAIL_NOT_FOUND:'E-mail não encontrado. Use Criar conta.',INVALID_PASSWORD:'Senha incorreta.',INVALID_LOGIN_CREDENTIALS:'E-mail ou senha incorretos.',OPERATION_NOT_ALLOWED:'Ative o login por E-mail/senha no Firebase (Authentication).',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Aguarde um pouco e tente de novo.',WEAK_PASSWORD:'A senha precisa ter pelo menos 6 caracteres.',INVALID_EMAIL:'E-mail inválido.'};
  for(const k in T)if(m.includes(k))return T[k];if(/API key/i.test(m))return 'Chave da API inválida.';return m||'Não foi possível conectar.'}
@@ -823,7 +855,7 @@ async function fbSincronizar(){const c=FBc();if(!c||!c.refresh||fbBusy)return;
   if(loc>m.atualizado)return await fbEnviar();
   fbUlt=Date.now();fbStatus('Tudo sincronizado às '+agoraH()+'.')}
  catch(e){fbStatus(e.message,true)}}
-function rFb(){const c=FBc(),on=!!(c&&c.refresh);$('#fbCfg').hidden=on;$('#fbOn').hidden=!on;if(c){$('#fbKey').value=c.key||'';$('#fbUrl').value=c.url||'';$('#fbMail').value=c.email||''}$('#fbWho').textContent=on?'Conectado como '+c.email:''}
+function rFb(){const c=FBc(),on=!!(c&&c.refresh);$('#fbCfg').hidden=on;$('#fbOn').hidden=!on;if(c){$('#fbKey').value=c.key||'';$('#fbUrl').value=c.url||'';$('#fbMail').value=c.email||''}$('#fbWho').textContent=on?'Conectado como '+c.email:'';fbEspaco()}
 async function fbEntrar(modo){const key=$('#fbKey').value.trim(),url=$('#fbUrl').value.trim().replace(/\/+$/,''),email=$('#fbMail').value.trim(),senha=$('#fbPass').value;
  if(!key||!url||!email||!senha)return alert('Preencha a chave da API, o endereço do banco, o e-mail e a senha.');
  if(!/^https:\/\/.+/.test(url))return alert('O endereço do banco deve começar com https://');
@@ -834,7 +866,19 @@ $('#fbNow').onclick=()=>fbSincronizar();
 $('#fbOut').onclick=()=>{const c=FBc();FB.set({key:c.key,url:c.url,email:c.email});fbTok=null;rFb();fbStatus('Desconectado. Os dados continuam neste aparelho.')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fbOn()&&Date.now()-fbUlt>15000)fbSincronizar()});
 addEventListener('online',()=>{if(fbOn())fbSincronizar()});
-if(FBc()&&FBc().refresh)fbSincronizar();
+function connAbrir(){let pulou=false;try{pulou=sessionStorage.getItem('brand_conn_skip')=='1'}catch(e){}
+ const c=FBc();if(pulou||c.refresh)return;
+ $('#connMail').value=c.email||'';$('#connPass').value='';$('#connMsg').textContent='';$('#conn').classList.add('on')}
+$('#connNo').onclick=()=>{try{sessionStorage.setItem('brand_conn_skip','1')}catch(e){}$('#conn').classList.remove('on')};
+$('#connForm').onsubmit=async ev=>{ev.preventDefault();const em=$('#connMail').value.trim(),pw=$('#connPass').value,msg=$('#connMsg');
+ if(!em||!pw){msg.textContent='Digite o e-mail e a senha.';return}
+ msg.textContent='';rFb();$('#fbMail').value=em;$('#fbPass').value=pw;
+ const b=$('#connIn');b.disabled=true;
+ try{await fbEntrar('in')}finally{b.disabled=false}
+ if(FBc().refresh){$('#conn').classList.remove('on');$('#connPass').value=''}
+ else msg.textContent=$('#fbSt').textContent||'Não foi possível entrar.'};
+/* inicialização: com login salvo, sincroniza; sem login, mostra o modal de conexão */
+if(FBc().refresh)fbSincronizar();else setTimeout(connAbrir,500);
 $('#lojaNome').textContent=db.cfg.loja||'Distribuição Brand';rSlogan();rLogo();
 show('inicio');
 </script></body></html>
