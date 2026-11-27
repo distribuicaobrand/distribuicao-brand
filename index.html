@@ -241,7 +241,7 @@ body.menu #side{transform:none}
 button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}.h-nv svg{width:22px;height:22px}
 .h-pr{display:flex;align-items:center;gap:10px}.h-pr>div{min-width:0}.h-th{flex:none;width:56px;height:56px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);display:block}.h-th img,.h-th .ph,.h-th svg{width:100%;height:100%;object-fit:cover;display:block}
 .hx{margin-top:8px}.hx button{padding:8px 16px;min-height:0}
-</style></head><body>
+<style>button.b.sh{width:52px;min-width:52px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}button.b.sh svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style></head><body>
 <div id="ov"></div>
 <aside id="side">
  <div class="sd-head"><div class="sd-logo" id="sdLogo" hidden><img id="logoImg" alt="Logo da loja"></div><div class="sd-id"><div><h1 id="lojaNome">Distribuição Brand</h1><p id="slogan"></p></div><button class="pill" id="goCfg">EDITAR</button></div></div>
@@ -366,7 +366,7 @@ button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-w
  <div class="row"><button class="b" id="connIn" type="submit">Entrar</button><button class="b s bord" id="connNo" type="button">Agora não</button></div></form></div></div>
 <div id="rec"><div class="card"><h2>Venda concluída</h2><div id="recBox" class="cupom"></div><p class="dica" id="recNote" style="margin:0 0 10px">Comprovante finalizado: os dados da venda não podem ser alterados.</p>
  <label>WhatsApp do cliente<input id="recTel" inputmode="tel" placeholder="(11) 99999-9999"></label>
- <div class="row"><button class="b w" id="recWa">Enviar comprovante no WhatsApp</button><button class="b ico" id="recSh" type="button" aria-label="Compartilhar comprovante" title="Compartilhar comprovante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="b s" id="recPr">Imprimir comprovante</button><button class="b s" id="recX">Fechar</button></div></div></div>
+ <div class="row"><button class="b w" id="recWa">Enviar comprovante no WhatsApp</button><button class="b sh" id="recSh" type="button" aria-label="Compartilhar comprovante" title="Compartilhar comprovante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="b s" id="recPr">Imprimir comprovante</button><button class="b s" id="recX">Fechar</button></div></div></div>
 
 <div id="aut"><div class="card"><h2>Relatório do dia</h2><p class="dica" id="autInfo"></p><pre id="autTxt" style="white-space:pre-wrap"></pre><div class="row" id="autBt"></div><div class="row" style="margin-top:10px"><button class="b s" id="autX">Fechar</button></div></div></div>
 
@@ -376,6 +376,8 @@ button.b.h-nv{width:100%;margin-top:12px;background:#2fd2ec;color:#06485f;font-w
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let db;try{db=JSON.parse(localStorage.getItem('brand1'))}catch(e){}
 db=db||{prods:[],sales:[],cfg:{loja:'',donos:[]}};db.entradas=db.entradas||[];
+const migExc=c=>{const x=c&&c.excl;if(x&&typeof x=='object'){c.exc=c.exc||[];(x.v||[]).forEach(k=>c.exc.push('S|'+k));(x.e||[]).forEach(k=>c.exc.push('E|'+k));delete c.excl}return c};
+migExc(db.cfg);
 const salvaLocal=()=>{try{localStorage.setItem('brand1',JSON.stringify(db))}catch(e){alert('Sem espaço para salvar. Use fotos menores ou remova produtos antigos.')}};
 const save=()=>{db.cfg.atualizado=Date.now();salvaLocal();if(window.fbAgenda)fbAgenda()};
 const R=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -484,7 +486,7 @@ $('#fin').onclick=()=>{
  if(!cart.length)return alert('Adicione ao menos um produto.');
  const pay=$('input[name=pg]:checked').value,items=cart.map(c=>{const p=db.prods.find(x=>x.id==c.pid);return {pid:p.id,ref:p.ref,marca:p.marca,qtd:c.qtd,preco:p.venda,custo:p.compra}});
  if(items.some(i=>i.qtd>db.prods.find(p=>p.id==i.pid).qtd))return alert('Estoque insuficiente para algum item.');
- const sub0=cartTotal(),desc0=descVal(),s={id:db.sales.length+1,ts:Date.now(),cliente:$('#cNome').value.trim(),tel:$('#cTel').value,pay,parc:pay=='cre'?+$('#parc').value:1,items,sub:sub0,desc:desc0,total:r2(sub0-desc0),loja:loja(),slg:db.cfg.slogan||''};
+ const sub0=cartTotal(),desc0=descVal(),s={id:db.sales.reduce((m,x)=>Math.max(m,+x.id||0),0)+1,ts:Date.now(),cliente:$('#cNome').value.trim(),tel:$('#cTel').value,pay,parc:pay=='cre'?+$('#parc').value:1,items,sub:sub0,desc:desc0,total:r2(sub0-desc0),loja:loja(),slg:db.cfg.slogan||''};
  items.forEach(i=>db.prods.find(p=>p.id==i.pid).qtd-=i.qtd);
  db.sales.push(s);save();cart=[];$('#cNome').value=$('#cTel').value=$('#dVal').value='';rVenda();openRec(s)};
 
@@ -805,6 +807,7 @@ const FB={
   try{const c=JSON.parse(fbCookieGet()||'null');if(c&&c.key){try{localStorage.setItem(FBK,JSON.stringify(c))}catch(e){}return c}}catch(e){}
   return o},
  set:o=>{const t=JSON.stringify(o);try{localStorage.setItem(FBK,t)}catch(e){}fbCookieSet(t)}};
+try{const o=FB.get();if(o&&o.p!==undefined){delete o.p;FB.set(o)}}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 const FB_DEF={key:'AIzaSyCDl5YhJ4GAMoDID_pJaZZIRoGyYDmzYq0',url:'https://distribuicao-brand-default-rtdb.firebaseio.com'};
 const FBc=()=>{const o=FB.get()||{};return {...o,key:o.key||FB_DEF.key,url:o.url||FB_DEF.url}},agoraH=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -847,7 +850,7 @@ async function fbMesclar(m){fbStatus('Juntando as alterações dos dois aparelho
  const Rp=(d.prods||[]).map(p=>({...p,foto:fotos[p.id]||''})),Rs=d.sales||[],Re=d.entradas||[];
  const kS=s=>s.ts+'|'+s.total,kE=e=>e.ts+'|'+e.pid+'|'+e.qtd,loc={},ids=new Set(db.prods.map(p=>p.id));db.prods.forEach(p=>loc[p.id]=p);
  const ls=new Map(db.sales.map(s=>[kS(s),s])),le=new Set(db.entradas.map(kE));
- const ex=new Set([...(db.cfg.exc||[]),...((d.cfg&&d.cfg.exc)||[])]);db.cfg.exc=[...ex];
+ migExc(d.cfg);const ex=new Set([...(db.cfg.exc||[]),...((d.cfg&&d.cfg.exc)||[])]);db.cfg.exc=[...ex];
  Rs.forEach(s=>{if(ex.has('S|'+kS(s)))return;const l=ls.get(kS(s));
   if(!l){let n=s;if(db.sales.some(x=>x.id==n.id))n={...n,id:db.sales.reduce((a,x)=>Math.max(a,x.id),0)+1};db.sales.push(n);ls.set(kS(n),n);
    if(!n.canc)n.items.forEach(i=>{if(loc[i.pid])loc[i.pid].qtd-=i.qtd})}
